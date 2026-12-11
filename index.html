@@ -169,11 +169,11 @@ const CIRC='①②③④⑤';
 const IND='　';
 
 const KEY='plateRemit.v1';
-const D={s0:true,s1:true,s2:true,s3:true,s4:true,s5:true,s6:true,u_tail:true,u_acc:true,o_comma:true,o_dash:false,o_renum:true,ins:'sk',bank:{},notes:[true,true,true,true],t1:DEF_T1,t3:DEF_T3,t4:DEF_T4,t4b:DEF_T4B,a4i:0,cx:'',cxn:'',m_tail:'',m_acc:'',m_ins:'',m_fee:'',m_sel:'',accs:[{n:'',m:''}]};
+const D={s0:true,s1:true,s2:true,s3:true,s4:true,s5:true,s6:true,u_tail:true,u_acc:true,o_comma:true,o_dash:false,o_renum:true,ins:'sk',bank:{},notes:[true,true,true,true],t1:DEF_T1,t3:DEF_T3,t4:DEF_T4,t4b:DEF_T4B,a4s:1,cx:'',cxn:'',m_tail:'',m_acc:'',m_ins:'',m_fee:'',m_sel:'',accs:[{n:'',m:''}]};
 let S;try{S=Object.assign({},D,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},D)}
 if(!Array.isArray(S.accs)){S.accs=S.m_acc?[{n:'',m:S.m_acc}]:[{n:'',m:''}]}
 if(S.t3==='台新銀行812-王敬智-0020331000205282')S.t3=DEF_T3;
-const T4=()=>S.a4i?S.t4b:S.t4;
+const T4=()=>S.a4s?S.t4b:S.t4;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -246,7 +246,7 @@ function render(){
   document.querySelectorAll('[data-n]').forEach(c=>c.checked=!!S.notes[+c.dataset.n]);
   $('c1').classList.toggle('off',!S.s1);$('c2').classList.toggle('off',!S.s2);$('c3').classList.toggle('off',!S.s3);$('c4').classList.toggle('off',!S.s6);
   $('m_tail').disabled=!S.u_tail;
-  $('a1').textContent=S.t1;$('a3').textContent=S.t3;$('a4').textContent=T4();$('a4sel').value=String(S.a4i?1:0);
+  $('a1').textContent=S.t1;$('a3').textContent=S.t3;$('a4').textContent=T4();$('a4sel').value=String(S.a4s?1:0);
   const ins=INS.find(i=>i.id===S.ins)||INS[0];
   $('a2').textContent=ins.id==='cx'?'':acct(ins.acc[Math.min(S.bank[ins.id]||0,ins.acc.length-1)],ins);
   const t=(S.s1&&S.u_tail?num(S.m_tail):0)+(S.s6?accTotal():0)+(S.s2?num(S.m_ins):0)+(S.s3?num(S.m_fee)+num(S.m_sel):0);
@@ -265,7 +265,7 @@ insSel.addEventListener('change',()=>{S.ins=insSel.value;fillBanks();upd()});
 bankSel.addEventListener('change',()=>{S.bank=Object.assign({},S.bank,{[S.ins]:+bankSel.value});upd()});
 $('notes').addEventListener('change',e=>{const i=e.target.dataset.n;if(i==null)return;S.notes=S.notes.slice();S.notes[+i]=e.target.checked;upd()});
 $('rst').addEventListener('click',()=>{S.t1=DEF_T1;S.t3=DEF_T3;S.t4=DEF_T4;S.t4b=DEF_T4B;upd()});
-$('a4sel').addEventListener('change',e=>{S.a4i=+e.target.value;upd()});
+$('a4sel').addEventListener('change',e=>{S.a4s=+e.target.value;upd()});
 $('clr').addEventListener('click',()=>{['m_tail','m_ins','m_fee','m_sel'].forEach(k=>S[k]='');S.accs=[{n:'',m:''}];drawAccs();upd()});
 const accs=$('accs');
 accs.addEventListener('input',e=>{const t=e.target;
