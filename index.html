@@ -141,7 +141,7 @@ details summary:active{transform:translateY(1px)}
 <script>
 {
 const DEF_T1='聯邦銀行803-隆陽汽車股份有限公司-028100013811（鳳山分行）';
-const DEF_T3='台新銀行812-王敬智-0020331000205282';
+const DEF_T3='台新銀行812-王敬智-0020331000205282（崇德分行）';
 const DEF_T4='中國信託銀行822-郭瀚元-104540207900（中台南分行）';
 const B={hn:'華南銀行008',ct:'國泰世華銀行013',ch:'彰化銀行009',hk:'合作金庫006',fb:'第一銀行007',tb:'臺灣中小企銀050',ts:'台新銀行812',es:'玉山銀行808',ld:'土地銀行005',fu:'台北富邦銀行012',sk:'新光銀行103'};
 const INS=[
@@ -169,6 +169,7 @@ const KEY='plateRemit.v1';
 const D={s0:true,s1:true,s2:true,s3:true,s4:true,s5:true,s6:true,u_tail:true,u_acc:true,o_comma:true,o_dash:false,o_renum:true,ins:'sk',bank:{},notes:[true,true,true,true],t1:DEF_T1,t3:DEF_T3,t4:DEF_T4,cx:'',cxn:'',m_tail:'',m_acc:'',m_ins:'',m_fee:'',m_sel:'',accs:[{n:'',m:''}]};
 let S;try{S=Object.assign({},D,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},D)}
 if(!Array.isArray(S.accs)){S.accs=S.m_acc?[{n:'',m:S.m_acc}]:[{n:'',m:''}]}
+if(S.t3==='台新銀行812-王敬智-0020331000205282')S.t3=DEF_T3;
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
