@@ -61,7 +61,7 @@ details summary:active{transform:translateY(1px)}
 <main>
 <section>
   <div class="card">
-    <h2>0、證件 <label class="sw"><input type="checkbox" id="s0"><i></i></label></h2>
+    <h2>證件 <label class="sw"><input type="checkbox" id="s0"><i></i></label></h2>
     <div class="acct">印章、身分證（監理站領牌用）</div>
   </div>
 
@@ -205,7 +205,7 @@ function insLines(ins,a){
   return[`${IND}${bn}（${code}）${a[2]}`,`${IND}戶名：${ins.name}`,`${IND}帳號：${S.o_dash?a[1]:a[1].replace(/-/g,'')}`];
 }
 function build(){
-  const out=['🏍 領牌・交車準備事項'];
+  const out=['領牌準備事項'];
   const sec=(title,lines,tail='')=>out.push('',`【${title}】${tail}`,...lines);
   if(S.s0)sec('攜帶證件',['▸ 印章、身分證（監理站領牌用）']);
   let n=0;const no=k=>CIRC[S.o_renum?n++:k];
