@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>領牌匯款格式</title>
+<meta name="claude:search" content="A small form tool that builds a customer remittance message for collecting a new vehicle plate: enter balance, accessory, insurance and plate fee amounts, pick an insurer's bank account, and copy the formatted text to paste into a chat app. Dark and light themes, live preview, one-tap copy. Also called a payment instruction template generator.">
+<style>
+/*
+VOICE: calm counter-clerk tool, quick and exact
+IDEA: a bank remittance slip that writes itself
+PICTURE: the live message preview, set like the chat bubble it becomes
+COLOUR and TYPE: deep teal field, white paper, one orange for Copy; Noto Sans TC
+LAYOUT: form left, preview right; on phones form then preview, Copy pinned at bottom
+*/
+:root{color-scheme:light dark;--bg:light-dark(#eef3f2,#0d1716);--card:light-dark(#fff,#16211f);--ink:light-dark(#10201e,#e7efed);--mut:light-dark(#5b6d6a,#93a6a2);--line:light-dark(#d5e0dd,#2a3a37);--brand:light-dark(#0f5e57,#3fb3a5);--acc:#ff7a1a;--bub:light-dark(#f6faf9,#0f1a19)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Noto Sans TC","PingFang TC","Heiti TC",system-ui,sans-serif;overflow-x:clip}
+header{background:var(--brand);color:#fff;padding:18px max(4vw,16px) 22px}
+header h1{margin:0;font-size:26px;line-height:1.1}
+header p{margin:4px 0 0;opacity:.85;font-size:14px}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px;padding:18px max(4vw,16px) 110px;max-width:1240px;margin:0 auto}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.card h2{margin:0 0 10px;font-size:16px;display:flex;align-items:center;gap:10px}
+.card h2 .sw{margin-left:auto}
+label.f{display:block;font-size:13px;color:var(--mut);margin:10px 0 4px}
+input[type=text],input[type=number],input[inputmode],select,textarea{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--bub);border:1px solid var(--line);border-radius:10px;padding:10px 12px;min-height:44px}
+input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid var(--brand);outline-offset:1px}
+.money{position:relative}.money span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--mut)}.money input{padding-left:26px;text-align:right;font-variant-numeric:tabular-nums}
+.row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.chk{display:flex;align-items:center;gap:10px;min-height:40px;font-size:15px;cursor:pointer}
+.chk input{width:20px;height:20px;accent-color:var(--brand);flex:none}
+.sw{position:relative;width:46px;height:28px;flex:none}.sw input{opacity:0;position:absolute;inset:0;margin:0;cursor:pointer;z-index:1}
+.sw i{position:absolute;inset:0;background:var(--line);border-radius:20px;transition:.2s}.sw i::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--brand)}.sw input:checked+i::after{transform:translateX(18px)}
+.off{opacity:.45}
+.acct{font-size:13px;color:var(--mut);margin-top:6px;word-break:break-all}
+.total{display:flex;justify-content:space-between;font-size:15px;color:var(--mut);padding-top:4px}.total b{color:var(--ink);font-size:20px;font-variant-numeric:tabular-nums}
+.pv{position:sticky;top:12px}
+.bubble{background:var(--bub);border:1px solid var(--line);border-radius:14px;padding:14px;white-space:pre-wrap;font-size:14px;line-height:1.55;max-height:calc(100vh - 140px);overflow:auto;word-break:break-word}
+@media(max-width:820px){.pv{position:static}.bubble{max-height:none}}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:10px max(4vw,16px) calc(10px + env(safe-area-inset-bottom));background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);display:flex;gap:10px;justify-content:center}
+button{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer}
+.copy{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;font-size:17px;flex:1;max-width:420px}
+.copy.ok{background:var(--brand);border-color:var(--brand)}
+details summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+.hint{font-size:12px;color:var(--mut);margin:6px 0 0}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header><h1>客戶領牌匯款格式</h1><p>填金額、選保險公司帳戶，一鍵複製貼到 LINE</p></header>
+<main>
+<section>
+  <div class="card">
+    <h2>0、證件 <label class="sw"><input type="checkbox" id="s0"><i></i></label></h2>
+    <div class="acct">印章、身分證（監理站領牌用）</div>
+  </div>
+
+  <div class="card" id="c1">
+    <h2>匯給公司帳戶 <label class="sw"><input type="checkbox" id="s1"><i></i></label></h2>
+    <div class="acct" id="a1"></div>
+    <div class="row">
+      <div><label class="f chk"><input type="checkbox" id="u_tail">尾款</label><div class="money"><span>$</span><input id="m_tail" inputmode="numeric" autocomplete="off"></div></div>
+      <div><label class="f chk"><input type="checkbox" id="u_acc">配件</label><div class="money"><span>$</span><input id="m_acc" inputmode="numeric" autocomplete="off"></div></div>
+    </div>
+  </div>
+
+  <div class="card" id="c2">
+    <h2>匯給保險公司 <label class="sw"><input type="checkbox" id="s2"><i></i></label></h2>
+    <div class="row">
+      <div><label class="f" for="ins">保險公司</label><select id="ins"></select></div>
+      <div><label class="f" for="bank">帳戶</label><select id="bank"></select></div>
+    </div>
+    <div id="custom" hidden>
+      <label class="f" for="cx">自訂帳戶（完整一行，例：台新銀行812-某某產物保險股份有限公司-123456（某分行））</label>
+      <input type="text" id="cx">
+      <label class="f" for="cxn">保險公司簡稱（括號內）</label><input type="text" id="cxn">
+    </div>
+    <div class="acct" id="a2"></div>
+    <label class="f" for="m_ins">保險共計</label><div class="money"><span>$</span><input id="m_ins" inputmode="numeric" autocomplete="off"></div>
+  </div>
+
+  <div class="card" id="c3">
+    <h2>匯給代辦 <label class="sw"><input type="checkbox" id="s3"><i></i></label></h2>
+    <div class="acct" id="a3"></div>
+    <label class="f" for="m_fee">領牌費（約）</label><div class="money"><span>$</span><input id="m_fee" inputmode="numeric" autocomplete="off"></div>
+  </div>
+
+  <div class="card">
+    <h2>※ 備註 <label class="sw"><input type="checkbox" id="s4"><i></i></label></h2>
+    <div id="notes"></div>
+  </div>
+
+  <div class="card">
+    <h2>交車流程 <label class="sw"><input type="checkbox" id="s5"><i></i></label></h2>
+    <div class="acct">到車預期通知 → 分期對保 → 現車看車 → 監理站領牌 → 車輛整備 → 交車</div>
+  </div>
+
+  <div class="card">
+    <label class="chk"><input type="checkbox" id="o_comma">金額加千分位逗號（$12,000）</label>
+    <label class="chk"><input type="checkbox" id="o_dash">帳號保留橫線（003-01-000016-1-00）</label>
+    <label class="chk"><input type="checkbox" id="o_renum">關閉的項目自動重新編號</label>
+    <details>
+      <summary>編輯公司／代辦帳戶</summary>
+      <label class="f" for="t1">公司帳戶</label><input type="text" id="t1">
+      <label class="f" for="t3">代辦帳戶</label><input type="text" id="t3">
+      <p class="hint">修改後自動記住（只存在這台裝置）。</p>
+      <button type="button" id="rst" style="margin-top:8px">恢復預設帳戶</button>
+    </details>
+  </div>
+</section>
+
+<section class="pv">
+  <div class="card">
+    <h2>預覽</h2>
+    <div class="total"><span>本次合計（不含在訊息內）</span><b id="tot">$0</b></div>
+  </div>
+  <div class="bubble" id="out"></div>
+</section>
+</main>
+<div class="bar"><button type="button" id="clr">清除金額</button><button type="button" class="copy" id="cp">複製訊息</button></div>
+
+<script>
+{
+const SEP='━━━━━━━━━━━━━━';
+const DEF_T1='聯邦銀行803-隆陽汽車股份有限公司-028100013811（鳳山分行）';
+const DEF_T3='台新銀行812-王敬智-0020331000205282';
+const B={hn:'華南銀行008',ct:'國泰世華銀行013',ch:'彰化銀行009',hk:'合作金庫006',fb:'第一銀行007',tb:'臺灣中小企銀050',ts:'台新銀行812',es:'玉山銀行808',ld:'土地銀行005',fu:'台北富邦銀行012',sk:'新光銀行103'};
+const INS=[
+ {id:'sk',short:'新光',name:'新光產物保險股份有限公司',acc:[
+  ['ts','003-01-000016-1-00','建北分行'],['sk','1100-10-000293-8','南東分行'],['ld','102-001-00044-3','長春分行'],
+  ['ct','018-03-301944-7','復興分行'],['ch','5147-01-20515-500','城東分行'],['es','0048-440-00748-9','城東分行'],
+  ['hk','0600-717-91447-1','城東支庫'],['fb','143-10-092277','南京東路分行'],['hn','112-10-004798-0','南京東路分行'],
+  ['tb','090-12-05336-0','南京東路分行']]},
+ {id:'ta',short:'泰安',name:'泰安產物保險股份有限公司',acc:[
+  ['ts','2068-01-0002291-6','建北分行'],['hn','100-10-800008-1','營業部'],['ct','001-03-092728-8','館前分行'],
+  ['ch','5012-0100144-0-10','台北分行'],['hk','0560-717-34177-1','營業部'],['fb','093-10-319999','營業部'],
+  ['tb','010-12-231284','營業部'],['es','0015-440-007897','營業部']]},
+ {id:'ww',short:'旺旺友聯',name:'旺旺友聯產物保險股份有限公司',acc:[
+  ['hk','0450-717-06559-5','忠孝分行'],['hn','120-10-006563-6','忠孝東路分行'],['ch','5203-01-21467-7-00','忠孝東路分行'],
+  ['ld','063-001-02382-1','松山分行'],['fb','152-10-146996','延吉分行'],['fu','305-10-210015-3','忠孝分行'],
+  ['ct','074-03-000028-9','華江分行']]},
+ {id:'cx',short:'',name:'其他（手動輸入）',acc:[]}
+];
+const NOTES=['※如匯款人非本人需附上關係證明','※保險可以現場刷卡分期','※配件可以現場刷卡','※領牌費可當面繳交'];
+const FLOW=['交車流程（大約5個工作天）','━','到車預期通知','⬇️','分期付款對保（現金付款者無視此項）','⬇️','現車看車（收取-證件、尾款、保險費、配件款項、領牌費用）','⬇️','監理站領牌','⬇️','車輛整備（油門間隙、離合器間隙、鏈條鬆緊、燈具、電壓、胎壓、輪胎皮、煞車皮、機油、水箱水、煞車油⋯⋯）','⬇️','交車'];
+
+const KEY='plateRemit.v1';
+const D={s0:true,s1:true,s2:true,s3:true,s4:true,s5:true,u_tail:true,u_acc:true,o_comma:true,o_dash:false,o_renum:true,ins:'sk',bank:{},notes:[true,true,true,true],t1:DEF_T1,t3:DEF_T3,cx:'',cxn:'',m_tail:'',m_acc:'',m_ins:'',m_fee:''};
+let S;try{S=Object.assign({},D,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},D)}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+const insSel=$('ins'),bankSel=$('bank');
+insSel.innerHTML=INS.map(i=>`<option value="${i.id}">${esc(i.short||i.name)}</option>`).join('');
+$('notes').innerHTML=NOTES.map((n,i)=>`<label class="chk"><input type="checkbox" data-n="${i}">${esc(n.slice(1))}</label>`).join('');
+
+const acct=(a,ins)=>`${B[a[0]]}-${ins.name}-${S.o_dash?a[1]:a[1].replace(/-/g,'')}（${a[2]}）`;
+function fillBanks(){
+  const ins=INS.find(i=>i.id===S.ins)||INS[0];
+  $('custom').hidden=ins.id!=='cx';bankSel.disabled=ins.id==='cx';
+  bankSel.innerHTML=ins.id==='cx'?'<option>手動輸入</option>':ins.acc.map((a,i)=>`<option value="${i}">${esc(B[a[0]].replace(/\d+$/,'')+' '+a[2]+'　'+a[1])}</option>`).join('');
+  if(ins.id!=='cx')bankSel.value=String(Math.min(S.bank[ins.id]||0,ins.acc.length-1));
+}
+const num=v=>{const n=parseInt(String(v).replace(/[^\d]/g,''),10);return isNaN(n)?0:n};
+const fmt=v=>{const d=String(v).replace(/[^\d]/g,'');if(!d)return'';return S.o_comma?Number(d).toLocaleString('en-US'):d};
+
+function build(){
+  const L=[SEP];const push=(...x)=>L.push(...x,SEP);
+  let n=1;const no=k=>S.o_renum?n++:k;
+  if(S.s0)push('0、印章、身分證（監理站領牌用） ');
+  if(S.s1&&(S.u_tail||S.u_acc)){const x=[`${no(1)}、匯給公司帳戶-${S.t1}`];if(S.u_tail)x.push(`尾款-$${fmt(S.m_tail)}`);if(S.u_acc)x.push(`配件-$${fmt(S.m_acc)}`);push(...x)}
+  if(S.s2){const ins=INS.find(i=>i.id===S.ins)||INS[0];let line;
+    if(ins.id==='cx')line=`${no(2)}、匯給保險公司${S.cxn?'（'+S.cxn+'）':''}-${S.cx}`;
+    else{const a=ins.acc[Math.min(S.bank[ins.id]||0,ins.acc.length-1)];line=`${no(2)}、匯給保險公司（${ins.short}）-${acct(a,ins)}`}
+    push(line,`保險共計-$${fmt(S.m_ins)}`)}
+  if(S.s3)push(`${no(3)}、匯給代辦-${S.t3}`,`領牌費-約$${fmt(S.m_fee)}-（汽燃稅及牌照稅逐日遞減故多退少補）`);
+  if(S.s4){const x=NOTES.filter((_,i)=>S.notes[i]);if(x.length)push(...x)}
+  if(S.s5)push(...FLOW);
+  return L.join('\n\n');
+}
+
+function render(){
+  ['s0','s1','s2','s3','s4','s5','u_tail','u_acc','o_comma','o_dash','o_renum'].forEach(k=>$(k).checked=!!S[k]);
+  ['t1','t3','cx','cxn'].forEach(k=>{if(document.activeElement!==$(k))$(k).value=S[k]});
+  ['m_tail','m_acc','m_ins','m_fee'].forEach(k=>{if(document.activeElement!==$(k))$(k).value=fmt(S[k])});
+  insSel.value=S.ins;
+  document.querySelectorAll('[data-n]').forEach(c=>c.checked=!!S.notes[+c.dataset.n]);
+  $('c1').classList.toggle('off',!S.s1);$('c2').classList.toggle('off',!S.s2);$('c3').classList.toggle('off',!S.s3);
+  $('m_tail').disabled=!S.u_tail;$('m_acc').disabled=!S.u_acc;
+  $('a1').textContent=S.t1;$('a3').textContent=S.t3;
+  const ins=INS.find(i=>i.id===S.ins)||INS[0];
+  $('a2').textContent=ins.id==='cx'?'':acct(ins.acc[Math.min(S.bank[ins.id]||0,ins.acc.length-1)],ins);
+  const t=(S.s1&&S.u_tail?num(S.m_tail):0)+(S.s1&&S.u_acc?num(S.m_acc):0)+(S.s2?num(S.m_ins):0)+(S.s3?num(S.m_fee):0);
+  $('tot').textContent='$'+t.toLocaleString('en-US');
+  $('out').textContent=build();
+}
+
+const upd=()=>{save();render()};
+['s0','s1','s2','s3','s4','s5','u_tail','u_acc','o_comma','o_dash','o_renum'].forEach(k=>$(k).addEventListener('change',e=>{S[k]=e.target.checked;upd()}));
+['t1','t3','cx','cxn'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;upd()}));
+['m_tail','m_acc','m_ins','m_fee'].forEach(k=>{const el=$(k);
+  el.addEventListener('input',()=>{S[k]=el.value.replace(/[^\d]/g,'');upd()});
+  el.addEventListener('blur',()=>{el.value=fmt(S[k])});
+  el.addEventListener('focus',()=>{el.value=S[k];el.select()});});
+insSel.addEventListener('change',()=>{S.ins=insSel.value;fillBanks();upd()});
+bankSel.addEventListener('change',()=>{S.bank=Object.assign({},S.bank,{[S.ins]:+bankSel.value});upd()});
+$('notes').addEventListener('change',e=>{const i=e.target.dataset.n;if(i==null)return;S.notes=S.notes.slice();S.notes[+i]=e.target.checked;upd()});
+$('rst').addEventListener('click',()=>{S.t1=DEF_T1;S.t3=DEF_T3;upd()});
+$('clr').addEventListener('click',()=>{['m_tail','m_acc','m_ins','m_fee'].forEach(k=>S[k]='');upd()});
+
+const cp=$('cp');
+cp.addEventListener('click',async()=>{
+  const txt=build();let ok=false;
+  try{await navigator.clipboard.writeText(txt);ok=true}catch(e){}
+  if(!ok){const ta=document.createElement('textarea');ta.value=txt;ta.setAttribute('readonly','');ta.style.cssText='position:fixed;top:0;left:0;opacity:0';document.body.appendChild(ta);ta.select();ta.setSelectionRange(0,txt.length);try{ok=document.execCommand('copy')}catch(e){}ta.remove()}
+  cp.textContent=ok?'已複製 ✓':'請長按預覽手動複製';cp.classList.toggle('ok',ok);
+  setTimeout(()=>{cp.textContent='複製訊息';cp.classList.remove('ok')},1800);
+});
+
+fillBanks();render();
+}
+</script>
+</body>
+</html>
