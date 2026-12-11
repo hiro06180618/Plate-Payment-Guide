@@ -87,7 +87,7 @@ details summary:active{transform:translateY(1px)}
   </div>
 
   <div class="card" id="c3">
-    <h2>匯給代辦 <label class="sw"><input type="checkbox" id="s3"><i></i></label></h2>
+    <h2>匯給領牌代辦 <label class="sw"><input type="checkbox" id="s3"><i></i></label></h2>
     <div class="acct" id="a3"></div>
     <div class="row"><div><label class="f" for="m_fee">領牌費（約）</label><div class="money"><span>$</span><input id="m_fee" inputmode="numeric" autocomplete="off"></div></div>
     <div><label class="f" for="m_sel">選牌費（沒有就留空）</label><div class="money"><span>$</span><input id="m_sel" inputmode="numeric" autocomplete="off"></div></div></div>
@@ -118,9 +118,9 @@ details summary:active{transform:translateY(1px)}
     <label class="chk"><input type="checkbox" id="o_dash">帳號保留橫線（003-01-000016-1-00）</label>
     <label class="chk"><input type="checkbox" id="o_renum">關閉的項目自動重新編號</label>
     <details>
-      <summary>✎ 編輯公司/代辦/副廠配件 匯款帳戶</summary>
+      <summary>✎ 編輯公司/領牌代辦/副廠配件 匯款帳戶</summary>
       <label class="f" for="t1">公司帳戶</label><input type="text" id="t1">
-      <label class="f" for="t3">代辦帳戶</label><input type="text" id="t3">
+      <label class="f" for="t3">領牌代辦帳戶</label><input type="text" id="t3">
       <label class="f" for="t4">副廠配件帳戶①</label><input type="text" id="t4">
       <label class="f" for="t4b">副廠配件帳戶②</label><input type="text" id="t4b">
       <p class="hint">格式：銀行名＋代碼-戶名-帳號（分行），例：中國信託銀行822-郭瀚元-104540207900（中台南分行）</p>
@@ -225,7 +225,7 @@ function build(){
     R.push(`${IND}・保險共計${IND}$${fmt(S.m_ins)}`);
   }
   if(S.s3){if(R.length)R.push('');
-    R.push(`${no(2)} 代辦`,...splitAcct(S.t3),`${IND}・領牌費${IND}約$${fmt(S.m_fee)}`,...(S.m_sel?[`${IND}・選牌費${IND}$${fmt(S.m_sel)}`]:[]),`${IND}（汽燃稅及牌照稅逐日遞減，多退少補）`);
+    R.push(`${no(2)} 領牌代辦`,...splitAcct(S.t3),`${IND}・領牌費${IND}約$${fmt(S.m_fee)}`,...(S.m_sel?[`${IND}・選牌費${IND}$${fmt(S.m_sel)}`]:[]),`${IND}（汽燃稅及牌照稅逐日遞減，多退少補）`);
   }
   if(S.s6){const AR=accRows(),t=accTotal();if(R.length)R.push('');
     R.push(`${no(3)} 副廠配件`,...splitAcct(T4()),`${IND}・配件${IND}$${t?fmt(String(t)):''}${AR.length?'（明細如下）':''}`);
