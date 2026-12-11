@@ -12,6 +12,6 @@
 
 `index.html` をブラウザで開くだけで使えます。GitHub Pages を有効にすると下記URLで公開されます：
 
-https://hiro06180618.github.io/-/
+https://hiro06180618.github.io/Plate-Payment-Guide/
 
 > 注意：このリポジトリは公開（public）です。アプリ内の銀行口座情報は誰でも閲覧できます。
