@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>領牌匯款格式</title>
-<meta name="claude:search" content="A small form tool that builds a customer remittance message for collecting a new vehicle plate: enter balance, insurance and plate fee amounts, list each accessory with its price, pick an insurer's bank account, and copy the formatted text to paste into a chat app. Dark and light themes, live preview, one-tap copy. Also called a payment instruction template generator.">
+<meta name="claude:search" content="A small form tool that builds a customer remittance message for collecting a new vehicle plate: enter balance, insurance and plate fee amounts, list each aftermarket accessory with its price under its own account, pick an insurer's bank account, and copy the formatted text to paste into a chat app. Dark and light themes, live preview, one-tap copy. Also called a payment instruction template generator.">
 <style>
 /*
 VOICE: calm counter-clerk tool, quick and exact
@@ -45,7 +45,11 @@ input:focus,select:focus,textarea:focus,button:focus-visible{outline:2px solid v
 button{font:inherit;min-height:44px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 16px;cursor:pointer}
 .copy{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;font-size:17px;flex:1;max-width:420px}
 .copy.ok{background:var(--brand);border-color:var(--brand)}
-details summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;align-items:center}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:center;gap:8px;list-style:none;border:1px solid var(--brand);color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--card));border-radius:12px;padding:8px 14px;margin-top:8px;text-align:center}
+details summary::-webkit-details-marker{display:none}
+details summary::after{content:"▾";transition:transform .2s}details[open] summary::after{transform:rotate(180deg)}
+details summary:hover{background:color-mix(in srgb,var(--brand) 20%,var(--card))}
+details summary:active{transform:translateY(1px)}
 .accrow{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) 44px;gap:8px;margin-top:8px}.accrow button{padding:0;color:var(--mut)}
 #m_acc{background:transparent}
 .hint{font-size:12px;color:var(--mut);margin:6px 0 0}
@@ -64,15 +68,7 @@ details summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;alig
   <div class="card" id="c1">
     <h2>匯給公司帳戶 <label class="sw"><input type="checkbox" id="s1"><i></i></label></h2>
     <div class="acct" id="a1"></div>
-    <div class="row">
-      <div><label class="f chk"><input type="checkbox" id="u_tail">尾款</label><div class="money"><span>$</span><input id="m_tail" inputmode="numeric" autocomplete="off"></div></div>
-      <div><label class="f chk"><input type="checkbox" id="u_acc">配件（自動合計）</label><div class="money"><span>$</span><input id="m_acc" inputmode="numeric" readonly tabindex="-1" aria-label="配件合計"></div></div>
-    </div>
-    <div id="accwrap">
-      <label class="f">配件明細（品名＋金額，會列在訊息裡給客人看）</label>
-      <div id="accs"></div>
-      <button type="button" id="addAcc" style="margin-top:8px">＋ 新增配件</button>
-    </div>
+    <label class="f chk"><input type="checkbox" id="u_tail">尾款</label><div class="money"><span>$</span><input id="m_tail" inputmode="numeric" autocomplete="off"></div>
   </div>
 
   <div class="card" id="c2">
@@ -93,7 +89,17 @@ details summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;alig
   <div class="card" id="c3">
     <h2>匯給代辦 <label class="sw"><input type="checkbox" id="s3"><i></i></label></h2>
     <div class="acct" id="a3"></div>
-    <label class="f" for="m_fee">領牌費（約）</label><div class="money"><span>$</span><input id="m_fee" inputmode="numeric" autocomplete="off"></div>
+    <div class="row"><div><label class="f" for="m_fee">領牌費（約）</label><div class="money"><span>$</span><input id="m_fee" inputmode="numeric" autocomplete="off"></div></div>
+    <div><label class="f" for="m_sel">選牌費（沒有就留空）</label><div class="money"><span>$</span><input id="m_sel" inputmode="numeric" autocomplete="off"></div></div></div>
+  </div>
+
+  <div class="card" id="c4">
+    <h2>匯給副廠配件 <label class="sw"><input type="checkbox" id="s6"><i></i></label></h2>
+    <div class="acct" id="a4"></div>
+    <label class="f">配件明細（品名＋金額，會列在訊息裡給客人看）</label>
+    <div id="accs"></div>
+    <button type="button" id="addAcc" style="margin-top:8px">＋ 新增配件</button>
+    <label class="f" for="m_acc">配件合計（自動計算）</label><div class="money"><span>$</span><input id="m_acc" inputmode="numeric" readonly tabindex="-1"></div>
   </div>
 
   <div class="card">
@@ -111,9 +117,11 @@ details summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;alig
     <label class="chk"><input type="checkbox" id="o_dash">帳號保留橫線（003-01-000016-1-00）</label>
     <label class="chk"><input type="checkbox" id="o_renum">關閉的項目自動重新編號</label>
     <details>
-      <summary>編輯公司／代辦帳戶</summary>
+      <summary>✎ 編輯公司/代辦/副廠配件 匯款帳戶</summary>
       <label class="f" for="t1">公司帳戶</label><input type="text" id="t1">
       <label class="f" for="t3">代辦帳戶</label><input type="text" id="t3">
+      <label class="f" for="t4">副廠配件帳戶</label><input type="text" id="t4">
+      <p class="hint">格式：銀行名＋代碼-戶名-帳號（分行），例：中國信託銀行822-郭瀚元-104540207900（中台南分行）</p>
       <p class="hint">修改後自動記住（只存在這台裝置）。</p>
       <button type="button" id="rst" style="margin-top:8px">恢復預設帳戶</button>
     </details>
@@ -134,6 +142,7 @@ details summary{cursor:pointer;font-weight:600;min-height:40px;display:flex;alig
 {
 const DEF_T1='聯邦銀行803-隆陽汽車股份有限公司-028100013811（鳳山分行）';
 const DEF_T3='台新銀行812-王敬智-0020331000205282';
+const DEF_T4='中國信託銀行822-郭瀚元-104540207900（中台南分行）';
 const B={hn:'華南銀行008',ct:'國泰世華銀行013',ch:'彰化銀行009',hk:'合作金庫006',fb:'第一銀行007',tb:'臺灣中小企銀050',ts:'台新銀行812',es:'玉山銀行808',ld:'土地銀行005',fu:'台北富邦銀行012',sk:'新光銀行103'};
 const INS=[
  {id:'sk',short:'新光',name:'新光產物保險股份有限公司',acc:[
@@ -157,7 +166,7 @@ const CIRC='①②③④⑤';
 const IND='　';
 
 const KEY='plateRemit.v1';
-const D={s0:true,s1:true,s2:true,s3:true,s4:true,s5:true,u_tail:true,u_acc:true,o_comma:true,o_dash:false,o_renum:true,ins:'sk',bank:{},notes:[true,true,true,true],t1:DEF_T1,t3:DEF_T3,cx:'',cxn:'',m_tail:'',m_acc:'',m_ins:'',m_fee:'',accs:[{n:'',m:''}]};
+const D={s0:true,s1:true,s2:true,s3:true,s4:true,s5:true,s6:true,u_tail:true,u_acc:true,o_comma:true,o_dash:false,o_renum:true,ins:'sk',bank:{},notes:[true,true,true,true],t1:DEF_T1,t3:DEF_T3,t4:DEF_T4,cx:'',cxn:'',m_tail:'',m_acc:'',m_ins:'',m_fee:'',m_sel:'',accs:[{n:'',m:''}]};
 let S;try{S=Object.assign({},D,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){S=Object.assign({},D)}
 if(!Array.isArray(S.accs)){S.accs=S.m_acc?[{n:'',m:S.m_acc}]:[{n:'',m:''}]}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
@@ -200,13 +209,9 @@ function build(){
   if(S.s0)sec('攜帶證件',['▸ 印章、身分證（監理站領牌用）']);
   let n=0;const no=k=>CIRC[S.o_renum?n++:k];
   const R=[];
-  const AR=S.u_acc?accRows():[];
-  if(S.s1&&(S.u_tail||AR.length)){
+    if(S.s1&&S.u_tail){
     R.push(`${no(0)} 公司帳戶`,...splitAcct(S.t1));
     if(S.u_tail)R.push(`${IND}・尾款${IND}$${fmt(S.m_tail)}`);
-    if(AR.length){const t=accTotal();
-      R.push(`${IND}・配件${IND}$${t?fmt(String(t)):''}（明細如下）`);
-      AR.forEach(a=>R.push(`${IND}${IND}- ${a.n.trim()||'配件'}${IND}$${fmt(a.m)}`));}
   }
   if(S.s2){const ins=INS.find(i=>i.id===S.ins)||INS[0];
     if(R.length)R.push('');
@@ -215,7 +220,11 @@ function build(){
     R.push(`${IND}・保險共計${IND}$${fmt(S.m_ins)}`);
   }
   if(S.s3){if(R.length)R.push('');
-    R.push(`${no(2)} 代辦`,...splitAcct(S.t3),`${IND}・領牌費${IND}約$${fmt(S.m_fee)}`,`${IND}（汽燃稅及牌照稅逐日遞減，多退少補）`);
+    R.push(`${no(2)} 代辦`,...splitAcct(S.t3),`${IND}・領牌費${IND}約$${fmt(S.m_fee)}`,...(S.m_sel?[`${IND}・選牌費${IND}$${fmt(S.m_sel)}`]:[]),`${IND}（汽燃稅及牌照稅逐日遞減，多退少補）`);
+  }
+  if(S.s6){const AR=accRows(),t=accTotal();if(R.length)R.push('');
+    R.push(`${no(3)} 副廠配件`,...splitAcct(S.t4),`${IND}・配件${IND}$${t?fmt(String(t)):''}${AR.length?'（明細如下）':''}`);
+    AR.forEach(a=>R.push(`${IND}${IND}- ${a.n.trim()||'配件'}${IND}$${fmt(a.m)}`));
   }
   if(R.length)sec('匯款明細',R);
   if(S.s4){const x=NOTES.filter((_,i)=>S.notes[i]);if(x.length)sec('注意事項',x)}
@@ -224,34 +233,34 @@ function build(){
 }
 
 function render(){
-  ['s0','s1','s2','s3','s4','s5','u_tail','u_acc','o_comma','o_dash','o_renum'].forEach(k=>$(k).checked=!!S[k]);
-  ['t1','t3','cx','cxn'].forEach(k=>{if(document.activeElement!==$(k))$(k).value=S[k]});
-  ['m_tail','m_ins','m_fee'].forEach(k=>{if(document.activeElement!==$(k))$(k).value=fmt(S[k])});
-  $('m_acc').value=accTotal()?fmt(String(accTotal())):'';$('accwrap').classList.toggle('off',!S.u_acc);
+  ['s0','s1','s2','s3','s4','s5','s6','u_tail','o_comma','o_dash','o_renum'].forEach(k=>$(k).checked=!!S[k]);
+  ['t1','t3','t4','cx','cxn'].forEach(k=>{if(document.activeElement!==$(k))$(k).value=S[k]});
+  ['m_tail','m_ins','m_fee','m_sel'].forEach(k=>{if(document.activeElement!==$(k))$(k).value=fmt(S[k])});
+  $('m_acc').value=accTotal()?fmt(String(accTotal())):'';
   insSel.value=S.ins;
   document.querySelectorAll('[data-n]').forEach(c=>c.checked=!!S.notes[+c.dataset.n]);
-  $('c1').classList.toggle('off',!S.s1);$('c2').classList.toggle('off',!S.s2);$('c3').classList.toggle('off',!S.s3);
+  $('c1').classList.toggle('off',!S.s1);$('c2').classList.toggle('off',!S.s2);$('c3').classList.toggle('off',!S.s3);$('c4').classList.toggle('off',!S.s6);
   $('m_tail').disabled=!S.u_tail;
-  $('a1').textContent=S.t1;$('a3').textContent=S.t3;
+  $('a1').textContent=S.t1;$('a3').textContent=S.t3;$('a4').textContent=S.t4;
   const ins=INS.find(i=>i.id===S.ins)||INS[0];
   $('a2').textContent=ins.id==='cx'?'':acct(ins.acc[Math.min(S.bank[ins.id]||0,ins.acc.length-1)],ins);
-  const t=(S.s1&&S.u_tail?num(S.m_tail):0)+(S.s1&&S.u_acc?accTotal():0)+(S.s2?num(S.m_ins):0)+(S.s3?num(S.m_fee):0);
+  const t=(S.s1&&S.u_tail?num(S.m_tail):0)+(S.s6?accTotal():0)+(S.s2?num(S.m_ins):0)+(S.s3?num(S.m_fee)+num(S.m_sel):0);
   $('tot').textContent='$'+t.toLocaleString('en-US');
   $('out').textContent=build();
 }
 
 const upd=()=>{save();render()};
-['s0','s1','s2','s3','s4','s5','u_tail','u_acc','o_comma','o_dash','o_renum'].forEach(k=>$(k).addEventListener('change',e=>{S[k]=e.target.checked;upd()}));
-['t1','t3','cx','cxn'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;upd()}));
-['m_tail','m_ins','m_fee'].forEach(k=>{const el=$(k);
+['s0','s1','s2','s3','s4','s5','s6','u_tail','o_comma','o_dash','o_renum'].forEach(k=>$(k).addEventListener('change',e=>{S[k]=e.target.checked;upd()}));
+['t1','t3','t4','cx','cxn'].forEach(k=>$(k).addEventListener('input',e=>{S[k]=e.target.value;upd()}));
+['m_tail','m_ins','m_fee','m_sel'].forEach(k=>{const el=$(k);
   el.addEventListener('input',()=>{S[k]=el.value.replace(/[^\d]/g,'');upd()});
   el.addEventListener('blur',()=>{el.value=fmt(S[k])});
   el.addEventListener('focus',()=>{el.value=S[k];el.select()});});
 insSel.addEventListener('change',()=>{S.ins=insSel.value;fillBanks();upd()});
 bankSel.addEventListener('change',()=>{S.bank=Object.assign({},S.bank,{[S.ins]:+bankSel.value});upd()});
 $('notes').addEventListener('change',e=>{const i=e.target.dataset.n;if(i==null)return;S.notes=S.notes.slice();S.notes[+i]=e.target.checked;upd()});
-$('rst').addEventListener('click',()=>{S.t1=DEF_T1;S.t3=DEF_T3;upd()});
-$('clr').addEventListener('click',()=>{['m_tail','m_ins','m_fee'].forEach(k=>S[k]='');S.accs=[{n:'',m:''}];drawAccs();upd()});
+$('rst').addEventListener('click',()=>{S.t1=DEF_T1;S.t3=DEF_T3;S.t4=DEF_T4;upd()});
+$('clr').addEventListener('click',()=>{['m_tail','m_ins','m_fee','m_sel'].forEach(k=>S[k]='');S.accs=[{n:'',m:''}];drawAccs();upd()});
 const accs=$('accs');
 accs.addEventListener('input',e=>{const t=e.target;
   if(t.dataset.an!=null){S.accs=S.accs.map((a,i)=>i===+t.dataset.an?{...a,n:t.value}:a);upd()}
